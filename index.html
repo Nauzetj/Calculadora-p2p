@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Merchant P2P</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="main-container">
+
+        <!-- Header -->
+        <div class="app-header">
+            <div class="logo-area">
+                <span class="icon">✨</span>
+                <h1>Merchant P2P</h1>
+            </div>
+            <a href="simulator.html" class="btn-simulator" style="text-decoration: none; display: inline-block;">🏆
+                Simulador</a>
+            <div class="status-badge">Beta</div>
+        </div>
+
+        <!-- Global Settings Card -->
+        <div class="card settings-card">
+            <h3 class="card-title">Configuración</h3>
+            <div class="grid-2">
+                <div class="input-wrapper">
+                    <label for="user-tier">Nivel de Usuario</label>
+                    <select id="user-tier">
+                        <option value="regular">Regular (0% Dto)</option>
+                        <option value="bronze">Bronce (20% Dto)</option>
+                        <option value="silver">Plata (30% Dto)</option>
+                        <option value="gold">Oro (50% Dto)</option>
+                    </select>
+                </div>
+                <div class="input-wrapper">
+                    <label for="base-fee">Comisión Base (%)</label>
+                    <input type="number" id="base-fee" value="0.25" step="0.01">
+                </div>
+            </div>
+            <div class="input-wrapper full-width">
+                <label for="capital-currency">Divisa de Capital</label>
+                <div class="currency-toggle">
+                    <input type="radio" name="cap-currency" id="curr-usdt" value="USDT" checked>
+                    <label for="curr-usdt">USDT 🇺🇸</label>
+                    <input type="radio" name="cap-currency" id="curr-ves" value="VES">
+                    <label for="curr-ves">VES 🇻🇪</label>
+                </div>
+            </div>
+
+            <div class="input-wrapper full-width">
+                <label for="capital" id="capital-label">Capital Inicial ($)</label>
+                <div class="input-with-icon">
+                    <span id="capital-icon">$</span>
+                    <input type="number" id="capital" value="1000">
+                </div>
+            </div>
+        </div>
+
+        <!-- Operations Area -->
+        <div class="operations-grid" id="operations-grid">
+
+            <!-- Buy Section -->
+            <div class="card operation-card buy-section" id="buy-card">
+                <div class="card-header-buy">
+                    <span class="op-icon">⬇️</span>
+                    <div>
+                        <h3>Anuncio de Compra</h3>
+                        <small>Tú pagas</small>
+                    </div>
+                    <div class="step-badge" id="buy-step-badge">Paso 1</div>
+                </div>
+                <div class="card-body">
+                    <div class="input-wrapper">
+                        <label for="precio-compra">Tu Precio</label>
+                        <input type="number" id="precio-compra" value="0" placeholder="0.00">
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="comision-maker-compra">Comisión (%)</label>
+                        <input type="number" id="comision-maker-compra" value="0.1" step="0.01">
+                    </div>
+                    <div class="result-mini">
+                        <span>Pagas (VES):</span>
+                        <strong id="ves-paid">Bs. 0.00</strong>
+                    </div>
+                    <div class="result-mini" style="border-top: none; padding-top: 4px;">
+                        <span>Obtienes (USDT):</span>
+                        <strong id="crypto-bought">0.00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sell Section -->
+            <div class="card operation-card sell-section" id="sell-card">
+                <div class="card-header-sell">
+                    <span class="op-icon">⬆️</span>
+                    <div>
+                        <h3>Anuncio de Venta</h3>
+                        <small>Tú cobras</small>
+                    </div>
+                    <div class="step-badge" id="sell-step-badge">Paso 2</div>
+                </div>
+                <div class="card-body">
+                    <div class="input-wrapper">
+                        <label for="precio-venta">Tu Precio</label>
+                        <input type="number" id="precio-venta" value="0" placeholder="0.00">
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="comision-maker-venta">Comisión (%)</label>
+                        <input type="number" id="comision-maker-venta" value="0.1" step="0.01">
+                    </div>
+                    <div class="result-mini">
+                        <span>Recibes (VES):</span>
+                        <strong id="ves-received">Bs. 0.00</strong>
+                    </div>
+                    <div class="result-mini" style="border-top: none; padding-top: 4px;">
+                        <span>Vendes (USDT):</span>
+                        <strong id="crypto-sold">0.00</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Extras -->
+        <div class="card extras-card">
+            <div class="input-row">
+                <label for="comision-extra-usd">Gastos Extra ($)</label>
+                <input type="number" id="comision-extra-usd" value="0" placeholder="0.00">
+            </div>
+        </div>
+
+        <!-- Results Footer -->
+        <div class="results-container">
+            <div class="result-item">
+                <span class="label">Spread</span>
+                <span class="value" id="spread-k">0.00</span>
+            </div>
+            <div class="result-item highlight">
+                <span class="label">Profit %</span>
+                <div class="input-with-percent">
+                    <input type="number" id="profit-pct" value="0.00" step="0.01">
+                    <span>%</span>
+                </div>
+            </div>
+            <div class="result-item highlight-green">
+                <span class="label">Profit $</span>
+                <span class="value" id="profit-usd">$0.00</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Merchant Simulator Modal -->
+    <div id="merchant-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-header">
+                <h2>🏆 Simulador Merchant</h2>
+                <p>Calcula tu camino a la verificación</p>
+            </div>
+
+            <!-- Premium Dashboard Layout -->
+            <div class="dashboard-container">
+
+                <!-- Top Stats: Progress Bars -->
+                <div class="progress-section">
+                    <div class="progress-item">
+                        <div class="progress-labels">
+                            <span>Volumen (30d)</span>
+                            <span id="prog-vol-text">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="prog-vol-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="mini-inputs">
+                            <input type="number" id="sim-current-vol" placeholder="Actual" class="mini-input">
+                            <span>/</span>
+                            <input type="number" id="sim-target-vol" value="48000" class="mini-input">
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-labels">
+                            <span>Ordenes (30d)</span>
+                            <span id="prog-ord-text">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="prog-ord-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="mini-inputs">
+                            <input type="number" id="sim-current-orders" placeholder="Actual" class="mini-input">
+                            <span>/</span>
+                            <input type="number" id="sim-target-orders" value="500" class="mini-input">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle: Time & Cycles -->
+                <div class="mid-stats">
+                    <div class="stat-box">
+                        <label>Tiempo Límite</label>
+                        <div class="input-with-label">
+                            <input type="number" id="sim-days-remaining" value="30">
+                            <span>Días</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <label>Profit Proyectado</label>
+                        <strong id="sim-est-profit" class="profit-glow">$0.00</strong>
+                    </div>
+                </div>
+
+                <!-- Bottom: DAILY MISSION CARD -->
+                <div class="mission-card">
+                    <div class="mission-header">
+                        <span class="mission-icon">🚀</span>
+                        <h3>Misión Diaria</h3>
+                    </div>
+
+                    <div class="mission-content">
+                        <div class="mission-stat">
+                            <span class="m-label">Volumen Hoy</span>
+                            <strong class="m-value" id="strat-daily-vol">0 <small>USDT</small></strong>
+                        </div>
+                        <div class="mission-divider"></div>
+                        <div class="mission-stat">
+                            <span class="m-label">Ciclos Hoy</span>
+                            <strong class="m-value gold-text" id="strat-daily-cycles">0</strong>
+                            <span class="m-sub">Vueltas completas</span>
+                        </div>
+                    </div>
+                    <p class="mission-footer" id="mission-status-text">¡Define tus metas para comenzar!</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

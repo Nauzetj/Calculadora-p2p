@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Merchant P2P</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--accent-gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Volver a Calculadora</a>
+
+        <header>
+            <div class="logo-container">
+                <div class="logo-icon">🏆</div>
+                <h1>Simulador Merchant</h1>
+            </div>
+            <p style="color: var(--text-secondary); margin-top: 5px;">Tu centro de comando para la verificación</p>
+        </header>
+
+        <div class="card settings-card" style="margin-top: 20px;">
+            <h3 class="card-title">Configuración Inicial</h3>
+            <div class="input-wrapper">
+                <label>Capital de Trabajo (USDT)</label>
+                <div class="input-with-icon">
+                    <span>$</span>
+                    <input type="number" id="sim-capital" value="1000" placeholder="Ej: 1000">
+                </div>
+            </div>
+        </div>
+
+        <div class="actions-section" style="margin-top: 20px; text-align: center; position: relative;">
+
+
+            <button id="btn-register-cycle" class="btn-action-large" onclick="registerCycle()">
+                ✅ Registrar Ciclo Completo
+                <span style="display: block; font-size: 0.8rem; opacity: 0.8; font-weight: 400;">Sumar Volumen y 2
+                    Órdenes</span>
+            </button>
+
+            <button id="btn-reset-sim" class="btn-secondary-outline" style="margin-top: 15px;"
+                onclick="resetSimulator()">
+                🔄 Reiniciar Progreso
+            </button>
+        </div>
+
+        <!-- Premium Dashboard Layout -->
+        <div class="dashboard-container" style="margin-top: 20px;">
+
+            <!-- Top Stats: Progress Bars -->
+            <div class="progress-section">
+                <div class="progress-item">
+                    <div class="progress-labels">
+                        <span>Volumen (30d)</span>
+                        <span id="prog-vol-text">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="prog-vol-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="mini-inputs">
+                        <input type="number" id="sim-current-vol" placeholder="Actual" class="mini-input">
+                        <span>/</span>
+                        <input type="number" id="sim-target-vol" value="48000" class="mini-input">
+                    </div>
+                </div>
+
+                <div class="progress-item">
+                    <div class="progress-labels">
+                        <span>Ordenes (30d)</span>
+                        <span id="prog-ord-text">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="prog-ord-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="mini-inputs">
+                        <input type="number" id="sim-current-orders" placeholder="Actual" class="mini-input">
+                        <span>/</span>
+                        <input type="number" id="sim-target-orders" value="500" class="mini-input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle: Time & Cycles -->
+            <div class="mid-stats">
+                <div class="stat-box">
+                    <label>Tiempo Límite</label>
+                    <div class="input-with-label">
+                        <input type="number" id="sim-days-remaining" value="30">
+                        <span>Días</span>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <label>Ciclos Totales</label>
+                    <strong id="sim-cycles-needed" class="profit-glow" style="color: var(--accent-gold);">0</strong>
+                </div>
+            </div>
+
+            <!-- Bottom: PENDING MISSION CARD -->
+            <div class="mission-card">
+                <div class="mission-header">
+                    <span class="mission-icon">🎯</span>
+                    <h3>Falta por Completar</h3>
+                </div>
+
+                <div class="mission-content">
+                    <div class="mission-stat">
+                        <span class="m-label">Volumen Restante</span>
+                        <strong class="m-value" id="strat-daily-vol">0 <small>USDT</small></strong>
+                    </div>
+                    <div class="mission-divider"></div>
+                    <div class="mission-stat">
+                        <span class="m-label">Ciclos Restantes</span>
+                        <strong class="m-value gold-text" id="strat-daily-cycles">0</strong>
+                        <span class="m-sub">Compuestos</span>
+                    </div>
+                </div>
+                <p class="mission-footer" id="mission-status-text">¡Define tus metas para comenzar!</p>
+            </div>
+
+        </div>
+
+    </div>
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmation-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚠️ Reiniciar Progreso</h3>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas reiniciar?</p>
+                <p style="font-size: 0.85rem; color: #aaa; margin-top: 5px;">Esto borrará tu <strong>Volumen
+                        Actual</strong> y <strong>Órdenes</strong>. Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+                <button class="btn-confirm-danger" onclick="confirmReset()">Sí, Reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Effects Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="simulator.js"></script>
+</body>
+
+</html>
